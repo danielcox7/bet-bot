@@ -512,6 +512,7 @@ const App = () => {
         </div>
 
         <div
+          className="controls-bar"
           style={{
             display: "flex",
             flexWrap: "wrap",
@@ -600,7 +601,7 @@ const App = () => {
 
       <main style={styles.content}>
         <section style={styles.card} className="app-card">
-          <div style={styles.cardHeader}>
+          <div style={styles.cardHeader} className="card-header">
             <h2 style={styles.cardTitle}>
               Today's Races ({visibleRaces.length})
             </h2>
@@ -617,11 +618,13 @@ const App = () => {
             </button>
           </div>
 
-          <div style={styles.filterBar}>
+          <div className="filter-bar">
             <select
               value={selectedTrack}
               onChange={(e) => handleTrackChange(e.target.value)}
               style={styles.trackFilter}
+              className="filter-select"
+              aria-label="Filter by venue"
             >
               <option value="ALL">All Venues</option>
               {Array.from(new Set(races.map((race) => race.venue))).map((venue) => (
@@ -634,6 +637,8 @@ const App = () => {
               value={selectedTrap}
               onChange={(e) => handleTrapChange(e.target.value)}
               style={styles.trapFilter}
+              className="filter-select"
+              aria-label="Filter by trap"
             >
               <option value="ALL">All Traps</option>
               <option value="1">Trap 1</option>
@@ -643,7 +648,7 @@ const App = () => {
               <option value="5">Trap 5</option>
               <option value="6">Trap 6</option>
             </select>
-            <label style={styles.checkboxLabel}>
+            <label style={styles.checkboxLabel} className="filter-checkbox-label">
               <input
                 type="checkbox"
                 checked={showQualifiedOnly}
@@ -653,6 +658,7 @@ const App = () => {
               Show Qualified Only
             </label>
             <label
+              className="filter-pill"
               style={{
                 ...styles.filterPill,
                 backgroundColor: showRecommendedOnly ? "#198754" : "#fff",
@@ -669,6 +675,7 @@ const App = () => {
               ⭐ Recommended (T1 C&D + No T2 Drop) {formProgressText}
             </label>
             <label
+              className="filter-pill"
               style={{
                 ...styles.filterPill,
                 backgroundColor: showTrap1CDOnly ? "#d1e7dd" : "#fff",
@@ -685,6 +692,7 @@ const App = () => {
               🏆 T1 C&D Winner {formProgressText}
             </label>
             <label
+              className="filter-pill"
               style={{
                 ...styles.filterPill,
                 backgroundColor: showTrap1WonOnly ? "#cff4fc" : "#fff",
@@ -701,6 +709,7 @@ const App = () => {
               🎯 T1 Won Last {formProgressText}
             </label>
             <label
+              className="filter-pill"
               style={{
                 ...styles.filterPill,
                 backgroundColor: showCoreStrategyOnly ? "#fff3cd" : "#fff",
@@ -721,7 +730,12 @@ const App = () => {
           {loading ? (
             <p style={styles.placeholderText}>Connecting to Betfair Exchange...</p>
           ) : visibleRaces.length > 0 ? (
-            <div className="table-wrapper" style={{ width: "100%", overflowX: "auto" }}>
+            <div
+              className="table-wrapper"
+              tabIndex={0}
+              role="region"
+              aria-label="Today's greyhound races"
+            >
               <table style={styles.table}>
                 <thead>
                   <tr style={styles.tableHeaderRow}>
@@ -992,7 +1006,6 @@ const styles = {
     cursor: "pointer",
   },
   checkboxLabel: {
-    marginLeft: "0.25rem",
     fontSize: "0.85rem",
     color: "#212529",
     display: "inline-flex",
@@ -1025,13 +1038,6 @@ const styles = {
     outline: "none",
     cursor: "pointer",
     boxShadow: "0 2px 4px rgba(0,0,0,0.05)",
-  },
-  filterBar: {
-    display: "flex",
-    flexWrap: "wrap",
-    gap: "0.5rem",
-    alignItems: "center",
-    marginBottom: "1rem",
   },
   placeholderText: { color: "#adb5bd", fontStyle: "italic" },
   table: { width: "100%", borderCollapse: "collapse", marginTop: "1rem" },

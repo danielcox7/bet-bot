@@ -3,32 +3,112 @@
     system-ui,
     -apple-system,
     sans-serif;
+  --target-size: 32px;
 }
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 body {
   margin: 0;
+  overflow-wrap: break-word;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+
+.app-container {
+  max-inline-size: 100%;
+}
+
+.app-card {
+  container: race-card / inline-size;
+  max-inline-size: 100%;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  flex-wrap: balance;
+  gap: 0.5rem;
+  align-items: center;
+  margin-block-end: 1rem;
+}
+
+.filter-bar > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.filter-pill,
+.filter-select,
+.filter-checkbox-label {
+  min-block-size: var(--target-size);
+}
+
+.table-wrapper {
+  inline-size: 100%;
+  max-inline-size: 100%;
+  overflow-x: auto;
+}
+
+/* Stack dropdowns and filter pills cleanly on narrow containers (mobile) */
+@container race-card (inline-size <= 540px) {
+  .card-header {
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+
+  .card-header button {
+    inline-size: 100%;
+  }
+
+  .filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-select,
+  .filter-pill,
+  .filter-checkbox-label {
+    inline-size: 100%;
+    justify-content: flex-start;
+  }
 }
 
 /* Mobile specific styling overrides */
 @media (max-width: 600px) {
   .app-container {
-    padding: 1rem !important;
+    padding: 0.75rem !important;
   }
   .app-card {
     padding: 1rem !important;
   }
+  .controls-bar {
+    inline-size: 100%;
+    max-inline-size: 100%;
+  }
   .table-wrapper {
-    /* Hide scrollbar but keep it scrollable */
-    -ms-overflow-style: none;  /* IE and Edge */
-    scrollbar-width: none;  /* Firefox */
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
   .table-wrapper::-webkit-scrollbar {
-    display: none; /* Chrome, Safari and Opera */
+    display: none;
   }
-  table th, table td {
+  table th,
+  table td {
     font-size: 0.8rem !important;
     padding: 8px !important;
   }
-  select, input, button {
-    font-size: 0.8rem !important;
+  select,
+  input,
+  button {
+    font-size: 0.85rem !important;
   }
 }

@@ -736,7 +736,7 @@ const App = () => {
               role="region"
               aria-label="Today's greyhound races"
             >
-              <table style={styles.table}>
+              <table className="races-table">
                 <thead>
                   <tr style={styles.tableHeaderRow}>
                     <th style={styles.tableHeader}>Time</th>
@@ -751,22 +751,36 @@ const App = () => {
                   {visibleRaces.map((race) => {
                     const rf = formData[race.id];
                     const livePrice = liveTrap2Odds[race.id];
+                    const isQualified = qualifiedRaces.includes(race.id);
                     return (
                       <React.Fragment key={race.id}>
                         <tr
-                          style={
-                            qualifiedRaces.includes(race.id)
-                              ? { ...styles.tableRow, ...styles.qualifiedRow, cursor: "pointer" }
-                              : { ...styles.tableRow, cursor: "pointer" }
-                          }
+                          className={`race-row${isQualified ? " is-qualified" : ""}`}
                           onClick={() => toggleQualified(race.id)}
                         >
-                          <td style={{ ...styles.tableCell, fontWeight: "bold" }}>{race.time}</td>
-                          <td style={styles.tableCell}>{race.venue}</td>
-                          <td style={styles.tableCell}>{race.name}</td>
+                          <th scope="row" style={styles.tableCell} className="race-time-cell">
+                            <span>{race.time}</span>
+                            {isQualified && (
+                              <span
+                                style={{
+                                  fontSize: "0.72rem",
+                                  color: "#0f5132",
+                                  backgroundColor: "#badbcc",
+                                  padding: "2px 7px",
+                                  borderRadius: "999px",
+                                  fontWeight: "600",
+                                  marginLeft: "6px",
+                                }}
+                              >
+                                ✓ Qualified
+                              </span>
+                            )}
+                          </th>
+                          <td style={styles.tableCell} className="race-venue-cell">{race.venue}</td>
+                          <td style={styles.tableCell} className="race-market-cell">{race.name}</td>
 
                           {/* Trap 1 form cell */}
-                          <td style={styles.tableCell}>
+                          <td style={styles.tableCell} className="race-t1-cell">
                             {rf?.isCDWinner ? (
                               <span
                                 style={{
@@ -821,8 +835,8 @@ const App = () => {
                           </td>
 
                           {/* Trap 2 info cell: live odds today + grade status + previous SP */}
-                          <td style={styles.tableCell}>
-                            <div style={{ display: "flex", flexDirection: "column", gap: "4px", alignItems: "flex-start" }}>
+                          <td style={styles.tableCell} className="race-t2-cell">
+                            <div className="race-t2-badges">
                               {livePrice != null && (
                                 <span
                                   style={{
@@ -894,22 +908,20 @@ const App = () => {
                             </div>
                           </td>
 
-                          <td style={styles.tableCell}>
-                            <div style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                              <button
-                                style={styles.button}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  handleMonitorClick(race.id);
-                                }}
-                              >
-                                {monitoringMarketId === race.id ? "Close Monitor" : "Monitor"}
-                              </button>
-                            </div>
+                          <td style={styles.tableCell} className="race-action-cell">
+                            <button
+                              style={styles.button}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleMonitorClick(race.id);
+                              }}
+                            >
+                              {monitoringMarketId === race.id ? "Close Monitor" : "Monitor"}
+                            </button>
                           </td>
                         </tr>
                         {monitoringMarketId === race.id && (
-                          <tr style={styles.monitorRow}>
+                          <tr style={styles.monitorRow} className="race-monitor-row">
                             <td colSpan="6" style={styles.monitorCell}>
                               <RaceMonitor
                                 marketId={race.id}

@@ -25,11 +25,11 @@ export const getMarketBook = async (marketId) => {
   return data[0]; // listMarketBook returns an array; we want the first (and only) market
 };
 
-export const getGreyhoundForm = async (races) => {
+export const getGreyhoundForm = async (races, source = "rp") => {
   const response = await fetch("/api/get-greyhound-form", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ races }),
+    body: JSON.stringify({ races, source }),
   });
   if (!response.ok) {
     const error = await response.json();

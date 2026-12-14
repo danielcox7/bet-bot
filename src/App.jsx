@@ -95,6 +95,24 @@ const App = () => {
   const [formData, setFormData] = useState({});
   const [formLoading, setFormLoading] = useState(false);
   const [formProgress, setFormProgress] = useState({ done: 0, total: 0 });
+  const [formSource, setFormSource] = useState(() => {
+    try {
+      return localStorage.getItem("betbot_form_source") || "rp";
+    } catch {
+      return "rp";
+    }
+  });
+
+  const handleFormSourceChange = (val) => {
+    const next = val === "gbgb" ? "gbgb" : "rp";
+    setFormSource(next);
+    setFormData({});
+    try {
+      localStorage.setItem("betbot_form_source", next);
+    } catch (e) {
+      console.error("Error saving form source:", e);
+    }
+  };
   const [liveTrap2Odds, setLiveTrap2Odds] = useState({});
   const [oddsLoading, setOddsLoading] = useState(false);
 
@@ -337,6 +355,7 @@ const App = () => {
             const classMatch = r.name?.match(/^([A-Z]+\d+)\b/i);
             return {
               id: r.id,
+              time: r.time,
               trap1Dog: trap1?.runnerName || "",
               trap2Dog: trap2?.runnerName || "",
               venue: r.venue,
@@ -349,7 +368,7 @@ const App = () => {
         if (racePayload.length === 0) return;
 
         setFormProgress({ done: 0, total: racePayload.length });
-        const chunkSize = 12;
+        const chunkSize = 3;
         const chunks = [];
         for (let i = 0; i < racePayload.length; i += chunkSize) {
           chunks.push(racePayload.slice(i, i + chunkSize));
@@ -361,7 +380,7 @@ const App = () => {
           const pair = chunks.slice(i, i + 2);
           const pairResults = await Promise.all(
             pair.map((chunk) =>
-              getGreyhoundForm(chunk).catch((err) => {
+              getGreyhoundForm(chunk, formSource).catch((err) => {
                 console.error("Form batch error:", err);
                 return {};
               })
@@ -384,7 +403,7 @@ const App = () => {
     return () => {
       isMounted = false;
     };
-  }, [races]);
+  }, [races, formSource]);
 
   // Automatic daily cleanup of stale localStorage entries
   useEffect(() => {
@@ -594,6 +613,34 @@ const App = () => {
             >
               <option value="test">🧪 Test / Simulation</option>
               <option value="live">🚀 Live Money</option>
+            </select>
+          </label>
+          <label
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "0.4rem",
+              fontSize: "0.85rem",
+              fontWeight: "600",
+            }}
+          >
+            Form API:
+            <select
+              value={formSource}
+              onChange={(e) => handleFormSourceChange(e.target.value)}
+              disabled={formLoading}
+              aria-label="Form data source"
+              style={{
+                padding: "4px 8px",
+                borderRadius: "4px",
+                border: "1px solid #ccc",
+                fontWeight: "bold",
+                backgroundColor: formSource === "rp" ? "#cfe2ff" : "#e2e3e5",
+                cursor: formLoading ? "wait" : "pointer",
+              }}
+            >
+              <option value="rp">📰 Racing Post</option>
+              <option value="gbgb">🇬🇧 GBGB API</option>
             </select>
           </label>
         </div>
@@ -823,7 +870,7 @@ const App = () => {
                                   border: "1px solid #e9ecef",
                                 }}
                               >
-                                {rf.lastRace.pos}th ({rf.lastRace.track} {rf.lastRace.dist}m)
+                                {rf.lastRace.posText || `${rf.lastRace.pos}th`} ({rf.lastRace.track} {rf.lastRace.dist}m)
                               </span>
                             ) : formLoading ? (
                               <span style={{ color: "#adb5bd", fontSize: "0.75rem", fontStyle: "italic" }}>
